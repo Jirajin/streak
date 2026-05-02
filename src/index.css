@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", serif;
+  
+  --color-romantic-50: #FFF5F7;
+  --color-romantic-100: #FFE4E9;
+  --color-romantic-200: #FFCAD4;
+  --color-romantic-300: #FF9AA2;
+  --color-romantic-400: #FF7081;
+  --color-romantic-500: #FF4D61;
+  --color-romantic-600: #E6394C;
+  
+  --color-lavender-50: #F3F0FF;
+  --color-lavender-100: #EBE5FF;
+  --color-lavender-200: #D9D0FF;
+  --color-lavender-500: #845EF7;
+}
+
+body {
+  @apply bg-romantic-50 text-slate-800 antialiased overflow-x-hidden;
+}
+
+.glass {
+  @apply bg-white/40 backdrop-blur-md border border-white/20;
+}
+
+.romantic-gradient {
+  background: linear-gradient(135deg, var(--color-romantic-100) 0%, var(--color-lavender-100) 100%);
+}

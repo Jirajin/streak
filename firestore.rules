@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    // Users
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isOwner(userId) && 
+        incoming().keys().hasAll(['displayName', 'email', 'inviteCode']) &&
+        incoming().displayName is string && incoming().displayName.size() <= 50 &&
+        incoming().email is string && incoming().email.size() <= 100 &&
+        incoming().inviteCode is string && incoming().inviteCode.size() == 6;
+      allow update: if isOwner(userId) && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'partnerId', 'lastActive']);
+    }
+
+    // Partnerships
+    match /partnerships/{partnershipId} {
+      function isMember() {
+        return isSignedIn() && request.auth.uid in existing().userIds;
+      }
+      
+      allow get: if isMember();
+      allow list: if isSignedIn() && request.auth.uid in resource.data.userIds;
+      
+      allow create: if isSignedIn() && 
+        request.auth.uid in incoming().userIds &&
+        incoming().userIds.size() == 2 &&
+        incoming().kissCount == 0 &&
+        incoming().streak == 0;
+        
+      allow update: if isMember() && (
+        // Incrementing count
+        incoming().diff(existing()).affectedKeys().hasOnly(['kissCount', 'lastKissAt', 'streak'])
+      );
+    }
+
+    // Kisses
+    match /kisses/{kissId} {
+      function isKissSender() {
+        return isSignedIn() && (request.auth.uid == existing().senderId || request.auth.uid == incoming().senderId);
+      }
+      function isKissReceiver() {
+        return isSignedIn() && (request.auth.uid == existing().receiverId || request.auth.uid == incoming().receiverId);
+      }
+      function isInKissPartnership(pId) {
+        return isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/partnerships/$(pId)).data.userIds;
+      }
+
+      allow get: if isKissSender() || isKissReceiver();
+      allow list: if isSignedIn() && (resource.data.senderId == request.auth.uid || resource.data.receiverId == request.auth.uid);
+
+      allow create: if isSignedIn() && 
+        request.auth.uid == incoming().senderId &&
+        isInKissPartnership(incoming().partnershipId) &&
+        incoming().status == 'pending';
+
+      allow update: if isKissReceiver() && 
+        existing().status == 'pending' &&
+        incoming().status == 'completed' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['receiverPhotoUrl', 'status', 'completedAt']);
+    }
+  }
+}

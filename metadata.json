@@ -1,0 +1,8 @@
+{
+  "name": "KissSync",
+  "description": "A romantic, real-time app for couples to send and receive virtual kisses through images.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}

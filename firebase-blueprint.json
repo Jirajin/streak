@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and pairing information",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "email": { "type": "string" },
+        "partnerId": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "email"]
+    },
+    "Partnership": {
+      "title": "Partnership",
+      "description": "Connection between two users",
+      "type": "object",
+      "properties": {
+        "userIds": { "type": "array", "items": { "type": "string" } },
+        "kissCount": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "lastKissAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userIds", "kissCount", "streak", "createdAt"]
+    },
+    "Kiss": {
+      "title": "Kiss",
+      "description": "A virtual kiss exchange",
+      "type": "object",
+      "properties": {
+        "partnershipId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "senderPhotoUrl": { "type": "string" },
+        "receiverPhotoUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnershipId", "senderId", "receiverId", "senderPhotoUrl", "status", "sentAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/partnerships/{partnershipId}": {
+      "schema": "Partnership",
+      "description": "Relationship state between two users"
+    },
+    "/kisses/{kissId}": {
+      "schema": "Kiss",
+      "description": "Individual kiss exchanges"
+    }
+  }
+}
